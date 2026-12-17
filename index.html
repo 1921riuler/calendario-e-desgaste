@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendário e desgaste</title>
+<meta name="description" content="Quantos jogos cada clube da Série A fez, com quanto descanso e quantos quilômetros de viagem, de 2019 a 2026. O cansaço aparece no resultado?">
+<meta name="claude:search" content="Calendário e desgaste dos clubes da Série A do Brasileirão de 2019 a 2026: jogos por temporada somando Série A, Copa do Brasil, Libertadores, Sul-Americana, Recopa e Mundial, jogos com menos de 72 horas de descanso, quilômetros viajados, efeito do descanso e da viagem no resultado, rodízio de titulares e altitude nas copas sul-americanas. Dados da API-Football.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1210;--surface:#141d1a;--line:#26332e;--fg:#eaf1ee;--muted:#9bada6;--accent:#43c493;--hot:#ff8f6b;--warn:#f2c14e;--away:#6ea8ff;
+--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topo{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);padding-top:18px}
+.topo a{color:var(--muted);text-decoration:none}
+header h1{font-size:clamp(34px,5vw,52px);max-width:26ch;margin-top:18px}
+header p,.intro{color:var(--muted);max-width:70ch;margin:12px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:22px}
+.kpis b{display:block;font:700 44px/1 var(--display)}
+.kpis span{font-size:14px;color:var(--muted);max-width:28ch;display:block}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+@media(max-width:900px){.duas{grid-template-columns:minmax(0,1fr)}}
+.painel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.painel h3{font-size:24px}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px var(--body);fill:var(--muted)}
+.barras{display:grid;gap:3px;margin-top:16px}
+.br{display:grid;grid-template-columns:250px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;padding:2px 0}
+.br .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .n small{color:var(--muted)}
+.br.br-br .n{color:var(--accent);font-weight:600}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.trilho{position:relative;height:18px}
+.trilho .bar{position:absolute;top:3px;height:12px;border-radius:3px}
+.trilho .ci{position:absolute;top:8px;height:2px;background:var(--fg);opacity:.5}
+.trilho .zero{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--fg);opacity:.45}
+.eixo{display:grid;grid-template-columns:250px minmax(0,1fr) 56px;gap:10px;font-size:12px;color:var(--muted)}
+.eixo div{display:flex;justify-content:space-between}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px;align-items:center}
+.filtros select,.filtros input{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px var(--body)}
+.filtros input{width:200px}
+.contagem{font-size:14px;color:var(--muted);margin-left:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px var(--body);color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.e,td.e{text-align:left}
+td small{color:var(--muted)}
+tr.br-br td{background:rgba(67,196,147,.07)}
+.mais{margin-top:12px;background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 14px;font:14px var(--body);cursor:pointer}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--line);color:var(--fg)}
+.pill.ok{background:rgba(67,196,147,.2);color:var(--accent)}.pill.ruim{background:rgba(255,143,107,.18);color:var(--hot)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+@media(max-width:1100px){.tres{grid-template-columns:minmax(0,1fr)}}
+.lista{font-size:14px}.lista td{padding:6px 4px}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(min-width:601px){.br,.eixo{grid-template-columns:300px minmax(0,1fr) 48px}}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.mini div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.mini b{display:block;font:700 28px/1 var(--display)}
+.mini span{font-size:13px;color:var(--muted)}
+.seg{display:inline-block;height:10px;border-radius:2px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="topo"><a href="https://1921riuler.github.io/">@1921riuler</a><span id="atualizado"></span></div>
+  <h1 id="manchete">Calendário e desgaste</h1>
+  <p>Quantos jogos cada clube da Série A fez de 2019 a 2026, somando Série A, Copa do Brasil, Libertadores, Sul-Americana, Recopa e Mundial; com quanto descanso entre um jogo e outro; e quantos quilômetros viajou. No fim, a pergunta que interessa: o cansaço aparece no resultado?</p>
+  <div class="kpis" id="kpis"></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Quem mais jogou</h2>
+  <p class="intro">Jogos oficiais na temporada, fora os Estaduais. Descanso curto é menos de 72 horas desde o jogo anterior. A viagem é a distância em linha reta entre as cidades de um jogo e do seguinte.</p>
+  <div class="filtros"><select id="f-ano"></select><span class="contagem" id="contagem"></span></div>
+  <div class="scroll"><table id="clubes"></table></div>
+  <div class="leg" id="leg-comp"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Ano a ano</h2>
+  <p class="intro">Média dos clubes da Série A em cada temporada. A de 2020 terminou em fevereiro de 2021.</p>
+  <div class="scroll"><table id="anos" style="max-width:820px"></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>O cansaço aparece no placar?</h2>
+  <p class="intro">Nos <span id="njogos"></span> jogos da Série A de 2019 a 2026, o saldo de gols foi explicado pela força de cada time na temporada, pelo mando e pela diferença de descanso e de viagem entre os dois times. A barra é o efeito em gols por jogo; a linha fina, a faixa de 90%. Descanso é comparado com 4 a 6 dias.</p>
+  <div class="duas">
+   <div class="painel"><h3>Efeito no saldo de gols</h3><p class="sub">O mando de campo entra como régua</p><div class="barras" id="efeitos"></div></div>
+   <div class="painel"><h3>Por que não aparece?</h3><p class="sub" id="rod-sub"></p><div class="mini" id="rodizio"></div>
+     <h3 style="margin-top:22px">Onde aparece: a altitude</h3><p class="sub">Clubes brasileiros fora de casa na Libertadores e na Sul-Americana</p><div class="mini" id="altitude"></div></div>
+  </div>
+  <p class="nota" id="leitura"></p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap texto">
+  <h2>Como funciona</h2>
+  <p><b>Jogos.</b> Série A, Copa do Brasil, Libertadores, Sul-Americana, Recopa, Mundial de Clubes e Intercontinental, da API-Football, com data, hora e cidade do estádio. A API só tem as copas sul-americanas a partir de 2019. Os Estaduais não entram, então o começo de cada temporada parece mais leve do que foi, e amistosos e jogos de seleção também ficam de fora.</p>
+  <p><b>Descanso e viagem.</b> Descanso são as horas desde o jogo anterior do clube na mesma temporada. Viagem é a distância em linha reta entre as cidades de dois jogos seguidos, por uma tabela de coordenadas feita à mão; quando a API não informa a cidade, vale a cidade de mando mais comum do mandante. A distância real, com escalas, é maior.</p>
+  <p><b>Modelo.</b> Mínimos quadrados com uma força por clube e temporada (levemente encolhida), mando, a diferença entre as faixas de descanso dos dois times, a diferença de quilômetros viajados e se o time voltava de um jogo fora do país. Erros-padrão robustos. Sem 2020, ano do calendário comprimido da pandemia, os resultados ficam iguais.</p>
+  <p><b>Limites.</b> O modelo mede o efeito médio no resultado, não o risco de lesão nem o efeito ao longo de semanas seguidas de jogos. Clubes que sabem que vão jogar com pouco descanso podem se preparar, e o efeito medido já inclui essas escolhas. O rodízio usa as escalações de 2026, o único ano com escalação por jogo na base. A altitude é uma comparação simples, sem controlar a força do adversário.</p>
+  <p class="nota">Código e método: <a href="https://github.com/1921riuler/base-futebol-br/tree/main/analises/calendario">base-futebol-br/analises/calendario</a>.</p>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">Dados: API-Football (calendário, placares e escalações). <a href="https://1921riuler.github.io/">Outros projetos</a>.</div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v, d = 0) => v == null ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = v => v == null ? '–' : num(v * 100) + '%';
+const sg = (v, d = 2) => (v >= 0.5 * 10 ** -d ? '+' : '') + num(v, d);
+const dataBR = s => s ? s.split('-').reverse().join('/') : '';
+const COMP = ['Série A', 'Copa do Brasil', 'Libertadores', 'Sul-Americana', 'Recopa', 'Mundial de Clubes', 'Intercontinental'];
+const COR = {'Série A': '#43c493', 'Copa do Brasil': '#f2c14e', 'Libertadores': '#6ea8ff', 'Sul-Americana': '#ff8f6b', 'Recopa': '#9b8cff', 'Mundial de Clubes': '#e36fb4', 'Intercontinental': '#5fd0d6'};
+let D;
+
+function cabecalho() {
+  const u = D.ultimo, cs = D.clubes.filter(c => c.ano === u).sort((a, b) => b.jogos - a.jogos), top = cs[0], a = D.anos.find(x => x.ano === u);
+  $('manchete').textContent = `Descanso curto não muda o placar na Série A, mas jogar na altitude muda`;
+  $('kpis').innerHTML = [
+    [top.jogos, `jogos do ${top.time} em ${u}, o mais carregado; a média foi ${num(a.jogos_medio, 0)}`],
+    [pct(a.serie_a_curtos), `dos jogos da Série A de ${u} com um dos times tendo descansado menos de 72 horas`],
+    [num(a.km_medio / 1000, 0) + ' mil km', `viajados em média por clube em ${u}, em linha reta`],
+    [num(D.efeitos.gols['descanso: Menos de 72 h'].efeito, 2), 'gol de efeito do descanso curto no saldo; o mando vale ' + num(D.efeitos.gols.mando.efeito, 2)],
+  ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+function clubes() {
+  const ano = +$('f-ano').value, L = D.clubes.filter(c => c.ano === ano).sort((a, b) => b.jogos - a.jogos || b.km - a.km);
+  const max = Math.max(...D.clubes.map(c => c.jogos));
+  $('contagem').textContent = `${L.length} clubes`;
+  $('clubes').innerHTML = `<thead><tr><th class="e">Clube</th><th>Jogos</th><th class="e" style="width:34%">Por competição</th><th>Menos de 72 h</th><th>Viagem</th><th class="esconde">Maior trecho</th><th class="esconde">Descanso mediano</th></tr></thead><tbody>` +
+    L.map(c => `<tr><td class="e">${esc(c.time)}</td><td>${c.jogos}</td><td class="e">${COMP.filter(k => c.por_competicao[k]).map(k =>
+      `<span class="seg" title="${k}: ${c.por_competicao[k]}" style="width:${c.por_competicao[k] / max * 100}%;background:${COR[k]}"></span>`).join('')}</td>
+      <td>${c.curtos}</td><td>${num(c.km / 1000, 1)} mil km</td><td class="esconde">${num(c.maior_viagem)} km</td><td class="esconde">${num(c.descanso_mediano, 1)} dias</td></tr>`).join('') + '</tbody>';
+}
+
+function anos() {
+  $('anos').innerHTML = `<thead><tr><th class="e">Temporada</th><th>Jogos por clube</th><th>Máximo</th><th>Jogos com menos de 72 h</th><th>Viagem por clube</th><th>Jogos da Série A com descanso curto</th></tr></thead><tbody>` +
+    D.anos.map(a => `<tr><td class="e">${a.ano}</td><td>${num(a.jogos_medio, 1)}</td><td>${a.jogos_max}</td><td>${num(a.curtos_medio, 1)}</td><td>${num(a.km_medio / 1000, 0)} mil km</td><td>${pct(a.serie_a_curtos)}</td></tr>`).join('') + '</tbody>';
+}
+
+function efeitos() {
+  const E = D.efeitos.gols, ordem = ['mando', 'descanso: Menos de 72 h', 'descanso: 3 a 4 dias', 'descanso: 6 dias ou mais', 'viagem (por 1.000 km)', 'veio de jogo fora do país'];
+  const rot = {'mando': 'Jogar em casa (régua)', 'descanso: Menos de 72 h': 'Menos de 72 h de descanso', 'descanso: 3 a 4 dias': '3 a 4 dias de descanso',
+    'descanso: 6 dias ou mais': '6 dias ou mais de descanso', 'viagem (por 1.000 km)': 'Cada 1.000 km de viagem', 'veio de jogo fora do país': 'Voltando de jogo fora do país'};
+  const lo = -0.3, hi = 0.5, w = v => (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 100;
+  $('efeitos').innerHTML = ordem.map(k => { const x = E[k];
+    const a = Math.min(w(0), w(x.efeito)), b = Math.max(w(0), w(x.efeito));
+    return `<div class="br"><div class="n">${rot[k]}</div><div class="trilho"><div class="zero" style="left:${w(0)}%"></div>
+      <div class="bar" style="left:${a}%;width:${b - a}%;background:${k === 'mando' ? 'var(--muted)' : 'var(--accent)'}"></div>
+      <div class="ci" style="left:${w(x.ic[0])}%;width:${w(x.ic[1]) - w(x.ic[0])}%"></div></div><div class="v">${sg(x.efeito)}</div></div>`; }).join('') +
+    `<div class="eixo"><span></span><div><span>−0,3</span><span>0</span><span>+0,5 gol</span></div><span></span></div>`;
+  const R = D.rodizio, f = D.faixas;
+  $('rod-sub').textContent = `Em ${D.ultimo}, quantos dos 11 jogadores que mais começaram jogando na Série A foram titulares, pelo descanso desde o jogo anterior`;
+  $('rodizio').innerHTML = f.filter(k => R[k]).map(k => `<div><b>${num(R[k].habituais, 1)}</b><span>${k} · ${R[k].jogos} jogos</span></div>`).join('');
+  const A = D.altitude;
+  $('altitude').innerHTML = ['Abaixo de 2.500 m', 'Acima de 2.500 m'].filter(k => A[k]).map(k => `<div><b>${num(A[k].pontos_por_jogo, 2)}</b><span>pontos por jogo ${k.toLowerCase()} · ${A[k].jogos} jogos · saldo ${sg(A[k].saldo_por_jogo)}</span></div>`).join('');
+  const c = E['descanso: Menos de 72 h'];
+  $('leitura').textContent = `Com menos de 72 horas de descanso, o efeito estimado é de ${sg(c.efeito)} gol por jogo, com faixa de ${num(c.ic[0], 2)} a ${num(c.ic[1], 2)}: se existe, é menor que um quarto da vantagem de jogar em casa. Viagem e volta de jogo no exterior também não mostram efeito. Uma explicação possível é que os clubes já se adaptaram: os titulares habituais em campo variam pouco com o descanso, o que sugere que a preparação e a recuperação absorvem a diferença no jogo seguinte. Isso não quer dizer que o calendário seja inofensivo: o modelo não mede lesões nem o acúmulo de semanas. Na altitude, o efeito aparece: fora de casa, acima de 2.500 m, os clubes brasileiros fizeram ${num(D.altitude['Acima de 2.500 m'].pontos_por_jogo, 2)} ponto por jogo, contra ${num(D.altitude['Abaixo de 2.500 m'].pontos_por_jogo, 2)} abaixo disso.`;
+}
+
+fetch('dados.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
+  D = d;
+  $('atualizado').textContent = 'Atualizado em ' + dataBR(d.gerado);
+  $('njogos').textContent = num(d.jogos_modelo);
+  [...new Set(d.clubes.map(c => c.ano))].sort((a, b) => b - a).forEach(a => $('f-ano').insertAdjacentHTML('beforeend', `<option>${a}</option>`));
+  $('leg-comp').innerHTML = COMP.map(k => `<span><i style="background:${COR[k]}"></i>${k}</span>`).join('');
+  $('f-ano').addEventListener('input', clubes);
+  cabecalho(); clubes(); anos(); efeitos();
+}).catch(e => { console.error(e); $('manchete').textContent = 'Não foi possível carregar os dados'; });
+</script>
+<script data-goatcounter="https://1921riuler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
